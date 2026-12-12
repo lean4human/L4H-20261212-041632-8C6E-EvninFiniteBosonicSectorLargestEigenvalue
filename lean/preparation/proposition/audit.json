@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At zero momentum every positive mode has zero occupation, and the all-zero configuration occurs only for the vacuum. The zero mode contributes to number and carries no momentum.",
+      "clause": "occupation-sector",
+      "conclusion": "The finite matrix index type enumerates exactly the normalized occupation basis for the chosen sector. Bounding each occupation by the total particle number yields a finite type.",
+      "definitions": "The subtype has precisely the two occupation constraints in Equation Twenty-Two. Its index type has one coordinate for every mode from zero through the total momentum.",
+      "dependencies": "Equation Twenty fixes the number and momentum observables. Equation Twenty-Two identifies their joint eigenspaces and states the two defining sums.",
+      "hypotheses": "Any positive occupation at a positive mode contributes at least that mode label to the nonnegative total momentum, so modes above the momentum have zero occupation.",
+      "nonvacuity": "For positive particle number take one particle in the mode labelled by the total momentum and place the remainder in mode zero. When those modes coincide, put all particles in mode zero.",
+      "quantifiers": "Each natural particle number and momentum determines the full type of occupations, with an independent unrestricted natural coordinate for each of the allowed modes before imposing the two sums.",
+      "scope_and_credit": "This is the finite restriction of the bosonic sector described by Evnin. Occupation coordinates above the momentum are forced to vanish and introduce no extra basis vectors.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An impossible removal has no row whose raised occupation equals the input. A zero-dimensional lower sector yields the zero contribution when multiplied back into the input sector.",
+      "clause": "normalized-pair-annihilation",
+      "conclusion": "For distinct modes the squared coefficient is the product of the two occupations. For coincident modes it is the occupation times its predecessor, which accounts for the first removal before the second.",
+      "definitions": "The row is the occupation left after lowering and the column is the input. Adding back the removed pair tests the allowed row, and the square root of the ordered removal count gives its entry.",
+      "dependencies": "Equation Nineteen gives normal ordering and Appendix A checks occupancy before applying the ladder factors. Its half-range enumeration inserts a multiplicity for each distinct-mode pair.",
+      "hypotheses": "The pair branch requires at least two particles and a pair label sum at most the input momentum, so subtraction of the removed particle number and momentum is exact.",
+      "nonvacuity": "A column with both removals available has exactly one corresponding lower occupation. Two particles in mode zero already give a nonzero entry for the repeated zero mode.",
+      "quantifiers": "For each sector with at least two particles and each permitted ordered pair of modes, the matrix entries range over every input occupation and every lower-sector occupation.",
+      "scope_and_credit": "The Lean matrix uses the same normalized bosonic convention as Evnin. Operators on distinct modes commute, while repeated modes retain both lowering factors.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The mode-zero Raney weight and block coefficient are one, and the endpoint at unit parameter has every Raney weight and block coefficient equal to one.",
+      "clause": "raney-and-block-weights",
+      "conclusion": "The coefficient in Equation Thirty-Two is the block factor outside the squared sum, and each summand carries the square root of the product of the two mode weights.",
+      "definitions": "The general Raney quotient in Equation Thirty-One is evaluated at its second parameter equal to one. The block coefficient uses its value at the block label as the denominator.",
+      "dependencies": "Equation Thirty defines the resonant coefficients, Equation Thirty-One supplies the Gamma quotient, and Equation Thirty-Two gives their grouped factors.",
+      "hypotheses": "The parameter range in Equation Thirty ensures that every Gamma argument used by the specialized coefficient is positive, and thus the division by the mode weight is well defined.",
+      "nonvacuity": "The weights are defined on all natural indices and apply in every allowed sector, including blocks containing mode zero and the unweighted endpoint.",
+      "quantifiers": "The formula uses each natural mode index separately at a real parameter at least one. Each block weight then runs through every ordered split of its label.",
+      "scope_and_credit": "Biasi introduced the Hamiltonian family. The particular Gamma weights and their normalization are taken from the version of Evnin that gives the spectral guess.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Mode zero and repeated indices occur with their stated multiplicities from ordered enumeration. If a lower sector is empty the rectangular product still yields a square zero term.",
+      "clause": "ordered-hamiltonian",
+      "conclusion": "Expanding each normal-ordered squared block gives exactly the two ordered creation and annihilation pair sums, and conjugating and swapping their split indices gives Hermiticity.",
+      "definitions": "Each term is a product of two real pair weights times the conjugate transpose of the first rectangular pair matrix multiplied by the second. The block factor includes the overall half.",
+      "dependencies": "Equations Nineteen and Thirty give the normally ordered operator and its coefficient. Equation Thirty-Two groups by common pair momentum and Appendix A illustrates the ordering.",
+      "hypotheses": "Only blocks at most the input momentum can annihilate a pair from any allowed input occupation. The left and right pair operations in a block use the same lower sector.",
+      "nonvacuity": "Two particles at zero total momentum give a single nonempty input basis and a nonzero repeated-mode block. The zero branch still defines the operator on each allowed one-particle sector.",
+      "quantifiers": "In the branch with at least two particles, the block label ranges from zero through total momentum. For every block the two split indices each independently range from zero through that label.",
+      "scope_and_credit": "The Hamiltonian in the source is the sector restriction of the same Biasi family studied by Evnin, with his overall factor and normalized occupation coordinates.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At zero particles the number equation forces every coordinate to be zero and hence forces zero momentum. At one particle a single mode at the total momentum supplies the sector.",
+      "clause": "nonempty-and-small-sectors",
+      "conclusion": "For the vacuum at zero momentum and for all one-particle sectors the operator and candidate energy both vanish, so the zero value is attained and bounds the spectrum.",
+      "definitions": "The nonempty type means there is at least one occupation satisfying both sector sums. The Hamiltonian is defined as zero in the branch with fewer than two particles.",
+      "dependencies": "The occupation equations in Equation Twenty-Two determine nonemptiness, while the normal-ordered four-operator expression of Equation Nineteen vanishes with fewer than two particles.",
+      "hypotheses": "Neither a positive momentum condition nor a lower bound of two particles is imposed on the spectral assertion. Two particles are needed solely for the pair expression.",
+      "nonvacuity": "The unique vacuum occupation at zero momentum and the explicit occupation in every positive-particle sector show precisely which inputs reach the claim.",
+      "quantifiers": "The spectral assertion runs over all pairs of natural sector labels with an inhabited occupation type. The quantifier on the real parameter is independent of those labels.",
+      "scope_and_credit": "These cases follow from the original sector definition and normal ordering. They specify the domain of the maximum in Equation Thirty-Three wherever the sector has a spectrum.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The parameter endpoint is included. The vacuum at zero momentum and every one-particle sector give zero on both sides, and each positive-particle zero-momentum sector has energy given by the same formula.",
+      "clause": "greatest-real-spectral-value",
+      "conclusion": "The greatest-element assertion requires the candidate to belong to the real spectrum and to dominate every spectral value. Finite matrix spectra encode eigenvalues and Hermiticity makes them real.",
+      "definitions": "The energy is half the product of two factors. The first is the particle number decreased by one. The second is the particle number increased by twice the product of parameter and momentum. Subtraction is real.",
+      "dependencies": "Equation Thirty-Three supplies the energy and its accompanying text and footnote specify its numerical origin. Equations Nineteen, Twenty-Two and Thirty through Thirty-Two fix the operator and domain.",
+      "hypotheses": "The relevant operator is the normalized normally ordered Hamiltonian with the Gamma weights given by the source. The nonempty premise ensures the spectral maximum is meaningful.",
+      "nonvacuity": "For every positive particle number and every natural momentum there is an occupation, and the zero-momentum vacuum also has one. The equality of the largest eigenvalue requires spectral membership throughout.",
+      "quantifiers": "Every real parameter at least one and every nonempty sector of natural particle number and momentum are quantified. Within each sector the bound applies to every real spectral value.",
+      "scope_and_credit": "Oleg Evnin proposed the finite-sector spectral formula. The source proves the separate classical inequality in Appendix B. The fixed Trureturing theorem later establishes the quantum spectral statement.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "4d93c74bee15163f7f08cade8f58b2a33474edd2d84144ca44f1ef4515372a9a",
+  "repository": "lean4human/L4H-20261212-041632-8C6E-EvninFiniteBosonicSectorLargestEigenvalue",
+  "reviewer_operation": "site-review-dHG8z8Q12sXY5oQdCr1e2haE7fWd1_d2QcufBleBDXk",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Equation Thirty-Three is supported numerically in Section Two point Three and footnote one. The review accounts for the nonempty sector basis from Equation Twenty-Two, the normal ordering and normalized pair action from Equation Nineteen and Appendix A, the Gamma and block factors of Equations Thirty through Thirty-Two, and the real parameter range and low-particle cases. The target requires both attainment and the upper bound over the spectrum. The proof in Appendix B concerns the classical inequality in Equation Thirty-Four. The later fixed Trureturing declaration proves the full quantum statement.",
+  "source_digest": "fa280c3b766f3da20f16cfdd88559a3e1c9e584875e1be9867ca18195334fc66",
+  "target_id": "proposition"
+}

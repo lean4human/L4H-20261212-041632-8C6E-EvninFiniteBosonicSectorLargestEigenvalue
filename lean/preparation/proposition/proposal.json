@@ -1,0 +1,105 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $N,M\\in\\mathbb N$. A basis vector $|\\eta\\rangle$ has occupations $\\eta_i\\in\\mathbb N$ for modes $0\\le i\\le M$, with $\\sum_{i=0}^{M}\\eta_i=N$ and $\\sum_{i=0}^{M} i\\eta_i=M$.",
+      "id": "occupation-sector",
+      "lean_fragment": "private abbrev EvninMode (L : ℕ) := Fin (L + 1)\n\n/-- Occupations of fixed particle number and momentum within the ambient mode list. -/\nprivate def EvninSector (L N M : ℕ) :=\n  {η : EvninMode L → ℕ // (∑ a, η a) = N ∧ (∑ a, a.val * η a) = M}\n\nnoncomputable instance evninSectorFintype (L N M : ℕ) : Fintype (EvninSector L N M) :=\n  Fintype.ofInjective\n    (fun (η : EvninSector L N M) a => (⟨η.val a, by\n      have h : η.val a ≤ ∑ b, η.val b :=\n        single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ a)\n      rw [η.property.1] at h\n      omega⟩ : Fin (N + 1)))\n    (fun _ _ h => Subtype.ext (funext fun a => congrArg Fin.val (congrFun h a)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The annihilator $a_i$ maps $|\\eta\\rangle$ to $\\sqrt{\\eta_i}\\,|\\eta-e_i\\rangle$ for $\\eta_i>0$, where $e_i$ is the unit occupation at mode $i$. Its value is zero for $\\eta_i=0$. For $N\\ge 2$, let $B_{j,k}=a_{j-k}a_k$ denote ordered pair annihilation into the sector of particle number $N-2$ and momentum $M-j$. Here $0\\le k\\le j\\le M$.",
+      "id": "normalized-pair-annihilation",
+      "lean_fragment": "/-- Number of ordered removals from two modes, with the correction for equal modes. -/\nprivate noncomputable def evninPairCount {ι : Type*} [DecidableEq ι] (η : ι → ℕ) (i j : ι) : ℝ :=\n  (η i : ℝ) * (η j - if i = j then (1 : ℝ) else 0)\n\nprivate def evninRaise {L N M : ℕ} (hN : 2 ≤ N) (i j : EvninMode L)\n    (hM : i.val + j.val ≤ M) (ζ : EvninSector L (N - 2) (M - (i.val + j.val))) :\n    EvninSector L N M :=\n  ⟨fun a => ζ.val a + evninIncrement i j a, by\n    constructor\n    · simp only [sum_add_distrib, ζ.property.1, evninSumIncrement]\n      omega\n    · simp only [mul_add, sum_add_distrib, ζ.property.2, evninMomentumIncrement]\n      omega⟩\n\n/-- Matrix of the ordered pair annihilator on the normalized occupation basis. -/\nprivate noncomputable def evninPairAnnihilator {L N M : ℕ} (hN : 2 ≤ N) (i j : EvninMode L)\n    (hM : i.val + j.val ≤ M) :\n    Matrix (EvninSector L (N - 2) (M - (i.val + j.val))) (EvninSector L N M) ℂ :=\n  fun ζ η => if evninRaise hN i j hM ζ = η then (Real.sqrt (evninPairCount η.val i j) : ℂ) else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nA_t=\\frac{\\Gamma(\\sigma t+1)}\n             {\\Gamma((\\sigma-1)t+2)\\Gamma(t+1)},\\qquad\nc_j=\\frac{1+j(\\sigma-1)/2}{A_j},\\qquad\nw_{j,k}=\\sqrt{A_k A_{j-k}}.\n$$",
+      "id": "raney-and-block-weights",
+      "lean_fragment": "private noncomputable def evninRaney (σ r : ℝ) (j : ℕ) : ℝ :=\n  r * Real.Gamma (σ * j + r) /\n    (Real.Gamma ((σ - 1) * j + r + 1) * Real.Gamma ((j : ℝ) + 1))\n\n/-- The prefactor of the squared block in Evnin's Eq. (32). -/\nprivate noncomputable def evninBlockCoefficient (σ : ℝ) (j : ℕ) : ℝ :=\n  (1 + j * (σ - 1) / 2) / evninRaney σ 1 j\n\n/-- Evnin's normally ordered Hamiltonian (Eqs. (19), (30)–(32)). -/\nprivate noncomputable def evninHamiltonian (σ : ℝ) (N M : ℕ) : Matrix (EvninSector M N M) (EvninSector M N M) ℂ :=\n  evninWeightedHamiltonian (evninRaney σ 1) (evninBlockCoefficient σ) N M",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The Hamiltonian for these sectors is\n$$\nH_\\sigma^{(N,M)}\n=\\frac12\\sum_{j=0}^{M}c_j\n  \\sum_{k=0}^{j}\\sum_{\\ell=0}^{j}\n  w_{j,k}w_{j,\\ell} B_{j,k}^{*}B_{j,\\ell}.\n$$",
+      "id": "ordered-hamiltonian",
+      "lean_fragment": "private noncomputable def evninBlockPair {N M : ℕ} (hN : 2 ≤ N) (j : EvninMode M) (k : Fin (j.val + 1)) :\n    Matrix (EvninSector M (N - 2) (M - j.val)) (EvninSector M N M) ℂ :=\n  evninPairAt hN (evninLeftMode j k) (evninRightMode j k) j.val (Nat.le_of_lt_succ j.isLt) (evninModeSum j k)\n\nprivate noncomputable def evninBlockWeight {M : ℕ} (A : ℕ → ℝ) (j : EvninMode M) (k : Fin (j.val + 1)) : ℝ :=\n  evninPairWeight A (evninLeftMode j k).val (evninRightMode j k).val\n\n/-- The ordered four-operator sum with mode weights `A` and block coefficients `c`. -/\nprivate noncomputable def evninWeightedHamiltonian (A c : ℕ → ℝ) (N M : ℕ) : Matrix (EvninSector M N M) (EvninSector M N M) ℂ :=\n  if hN : 2 ≤ N then\n    ∑ j : EvninMode M, (c j.val / 2) • ∑ k, ∑ l,\n      (evninBlockWeight A j k * evninBlockWeight A j l) • ((evninBlockPair hN j k)ᴴ * evninBlockPair hN j l)\n  else 0\n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The star denotes the adjoint in the normalized occupation basis. For $N<2$, the Hamiltonian is zero. The vacuum sector is nonempty exactly when $M=0$. For $N\\ge 1$, every $M\\in\\mathbb N$ gives a nonempty sector.",
+      "id": "nonempty-and-small-sectors",
+      "lean_fragment": "private noncomputable def evninWeightedHamiltonian (A c : ℕ → ℝ) (N M : ℕ) : Matrix (EvninSector M N M) (EvninSector M N M) ℂ :=\n  if hN : 2 ≤ N then\n    ∑ j : EvninMode M, (c j.val / 2) • ∑ k, ∑ l,\n      (evninBlockWeight A j k * evninBlockWeight A j l) • ((evninBlockPair hN j k)ᴴ * evninBlockPair hN j l)\n  else 0\n\n/-- Evnin's real Raney coefficients from Eq. (31). -/\nprivate noncomputable def evninRaney (σ r : ℝ) (j : ℕ) : ℝ :=\n  r * Real.Gamma (σ * j + r) /\n    (Real.Gamma ((σ - 1) * j + r + 1) * Real.Gamma ((j : ℝ) + 1))\n\n/-- The prefactor of the squared block in Evnin's Eq. (32). -/\nprivate noncomputable def evninBlockCoefficient (σ : ℝ) (j : ℕ) : ℝ :=\n  (1 + j * (σ - 1) / 2) / evninRaney σ 1 j\n\n/-- Evnin's normally ordered Hamiltonian (Eqs. (19), (30)–(32)). -/\nprivate noncomputable def evninHamiltonian (σ : ℝ) (N M : ℕ) : Matrix (EvninSector M N M) (EvninSector M N M) ℂ :=\n  evninWeightedHamiltonian (evninRaney σ 1) (evninBlockCoefficient σ) N M\n\n/-- The claimed top eigenvalue, with real subtraction even for the vacuum. -/\nprivate noncomputable def evninEnergy (σ : ℝ) (N M : ℕ) : ℝ := ((N : ℝ) - 1) * (N + 2 * σ * M) / 2\n\n-- IsGreatest requires spectral membership and an upper bound.\ndef wishpool_target_prop : Prop :=\n  ∀ (σ : ℝ), 1 ≤ σ → ∀ (N M : ℕ), ∀ [Nonempty (EvninSector M N M)],\n    IsGreatest (spectrum ℝ (evninHamiltonian σ N M)) (evninEnergy σ N M)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $H_\\sigma^{(N,M)}$ be Evnin’s normally ordered resonant Hamiltonian in the normalized bosonic occupation basis. Confirm or refute the conjecture that for every real $\\sigma\\ge 1$ and every nonempty sector of particle number $N$ and momentum $M$, its largest eigenvalue is exactly\n$$E_{\\sigma,\\max}^{(N,M)}=\\frac{(N-1)(N+2\\sigma M)}{2}.$$\nA proof must show both that this value occurs as an eigenvalue and that it bounds all eigenvalues from above.",
+      "id": "greatest-real-spectral-value",
+      "lean_fragment": "private noncomputable def evninEnergy (σ : ℝ) (N M : ℕ) : ℝ := ((N : ℝ) - 1) * (N + 2 * σ * M) / 2\n\n-- IsGreatest requires spectral membership and an upper bound.\ndef wishpool_target_prop : Prop :=\n  ∀ (σ : ℝ), 1 ≤ σ → ∀ (N M : ℕ), ∀ [Nonempty (EvninSector M N M)],\n    IsGreatest (spectrum ℝ (evninHamiltonian σ N M)) (evninEnergy σ N M)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-434308ce3aeb346044c28ac61c37be17edbf75de",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target defines the normalized bosonic sectors and the normally ordered Hamiltonian. It states that the value proposed by Evnin belongs to the spectrum and is an upper bound for every eigenvalue.",
+      "credit": "Biasi introduced the Hamiltonian family. Oleg Evnin proposed the sector formula from numerical evidence. A fixed Trureturing theorem proves the sharp bound and attainment for the full real parameter range.",
+      "motivation": "The exact largest eigenvalue gives the sharp quantum bound in every finite occupation sector and supplies the spectral input that motivated an inequality for the associated classical polynomial.",
+      "statement": "Let $H_\\sigma^{(N,M)}$ be Evnin’s normally ordered resonant Hamiltonian in the normalized bosonic occupation basis. Confirm or refute the conjecture that for every real $\\sigma\\ge 1$ and every nonempty sector of particle number $N$ and momentum $M$, its largest eigenvalue is exactly\n$$E_{\\sigma,\\max}^{(N,M)}=\\frac{(N-1)(N+2\\sigma M)}{2}.$$\nA proof must show both that this value occurs as an eigenvalue and that it bounds all eigenvalues from above.",
+      "title": "Evnin’s conjecture on the largest eigenvalue in finite bosonic sectors"
+    },
+    "zh": {
+      "contribution": "Lean 定义归一化玻色占据数扇区及正规序哈密顿量，并要求埃夫宁给出的候选值实际属于谱，同时为每个特征值的上界。",
+      "credit": "比亚西引入这族哈密顿量。奥列格·埃夫宁依据数值结果提出扇区谱公式。Trureturing 的固定定理证明了整个实参数范围内的锐界和取到性。",
+      "motivation": "精确的最大特征值给出每个有限占据数扇区的最优量子上界，也是埃夫宁推测相应经典多项式不等式时使用的谱信息。",
+      "statement": "令 $H_\\sigma^{(N,M)}$ 为埃夫宁的正规序共振哈密顿量在归一化玻色占据数基底中的矩阵。证明或否证下列猜想。对每个实数 $\\sigma\\ge 1$ 及每个粒子数为 $N$、动量为 $M$ 的非空扇区，最大特征值恰为\n$$E_{\\sigma,\\max}^{(N,M)}=\\frac{(N-1)(N+2\\sigma M)}{2}.$$\n证明须说明该值确实是特征值，并且每个特征值均不超过它。",
+      "title": "埃夫宁关于有限玻色扇区最大特征值的猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261212-041632-8C6E-EvninFiniteBosonicSectorLargestEigenvalue",
+  "review_scope": {
+    "boundary_cases": "The unit parameter endpoint is included. One-particle sectors and the zero-momentum vacuum have zero Hamiltonian and zero candidate energy. A positive-momentum vacuum has no occupation.",
+    "correspondence": {
+      "conclusion": "The displayed energy is the largest eigenvalue of the sector Hamiltonian. The Lean greatest-element statement requires spectral membership and gives a universal upper bound.",
+      "correspondence": "The two occupation sums identify the finite basis, and the Lean rectangular pair operators implement the two annihilations. Their weighted adjoint products sum over the ordered splits with the original half factor.",
+      "definitions": "Use the occupation equations of Equation Twenty-Two, normal ordering from Equation Nineteen, and the resonant coefficients in Equations Thirty through Thirty-Two. Appendix A specifies the normalized ladder action.",
+      "hypotheses": "The parameter is real and at least one. Particle number and total momentum are natural numbers. The sector is inhabited exactly when there is an occupation satisfying both defining sums.",
+      "reviewer": "site-review-dHG8z8Q12sXY5oQdCr1e2haE7fWd1_d2QcufBleBDXk",
+      "scope": "The target is the full weighted quantum spectral formula proposed by Oleg Evnin. The associated classical bound is proved in Appendix B. The explicit attaining vector is part of the later Trureturing proof.",
+      "source_statement": "The quantum conjecture is Equation Thirty-Three in Section Two point Three of the third arXiv version, read with the preceding numerical discussion and footnote one on the preceding printed page."
+    },
+    "dependencies": "The frozen target uses Mathlib for finite matrices, conjugate transpose, the real Gamma function and the real spectrum. The Lean target uses the definitions from the paper directly.",
+    "domains": "The sectors are finite complex Hilbert spaces in the normalized occupation basis. The symmetric normal-ordered coefficient makes the matrix Hermitian and its eigenvalues real.",
+    "nonvacuity": "A positive particle number admits every natural momentum by putting one particle at that mode and the others at zero. Zero momentum allows all particles in the zero mode, including the vacuum.",
+    "preparer": "site-publication-434308ce3aeb346044c28ac61c37be17edbf75de",
+    "reviewer": "site-review-dHG8z8Q12sXY5oQdCr1e2haE7fWd1_d2QcufBleBDXk",
+    "source_sha256": "fa280c3b766f3da20f16cfdd88559a3e1c9e584875e1be9867ca18195334fc66",
+    "target_digest": "d2e57c22c6a612967cad785b8a668a9170e0bd459be45dd1ade462a209633f4b"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Oleg Evnin"
+    ],
+    "locator": "Third arXiv version, Section Two point Three, Equation Thirty-Three and footnote one, printed pages eight and nine. The sector and operator are defined by Equations Nineteen, Twenty-Two and Thirty through Thirty-Two.",
+    "path": "README.md",
+    "prior_credit": "Biasi introduced the Hamiltonian. Oleg Evnin proposed the finite-sector spectral formula from numerical calculations. The fixed Trureturing theorem proves the sharp quantum bound and attainment for the entire real parameter range of the conjecture.",
+    "revision": "434308ce3aeb346044c28ac61c37be17edbf75de",
+    "sha256": "fa280c3b766f3da20f16cfdd88559a3e1c9e584875e1be9867ca18195334fc66"
+  },
+  "source_digest": "fa280c3b766f3da20f16cfdd88559a3e1c9e584875e1be9867ca18195334fc66",
+  "sources": {
+    "README.md": {
+      "sha256": "fa280c3b766f3da20f16cfdd88559a3e1c9e584875e1be9867ca18195334fc66"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators Matrix ComplexOrder\nopen Finset\n\n/-- The first `L+1` modes, shared by the input and output sectors. -/\nprivate abbrev EvninMode (L : ℕ) := Fin (L + 1)\n\n/-- Occupations of fixed particle number and momentum within the ambient mode list. -/\nprivate def EvninSector (L N M : ℕ) :=\n  {η : EvninMode L → ℕ // (∑ a, η a) = N ∧ (∑ a, a.val * η a) = M}\n\nnoncomputable instance evninSectorFintype (L N M : ℕ) : Fintype (EvninSector L N M) :=\n  Fintype.ofInjective\n    (fun (η : EvninSector L N M) a => (⟨η.val a, by\n      have h : η.val a ≤ ∑ b, η.val b :=\n        single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ a)\n      rw [η.property.1] at h\n      omega⟩ : Fin (N + 1)))\n    (fun _ _ h => Subtype.ext (funext fun a => congrArg Fin.val (congrFun h a)))\n\nnoncomputable instance evninSectorDecidableEq (L N M : ℕ) : DecidableEq (EvninSector L N M) := Classical.decEq _\n\nprivate def evninIncrement {L : ℕ} (i j a : EvninMode L) : ℕ :=\n  (if a = i then 1 else 0) + if a = j then 1 else 0\n\nprivate theorem evninSumIncrement {L : ℕ} (i j : EvninMode L) :\n    (∑ a, evninIncrement i j a) = 2 := by\n  simp [evninIncrement, sum_add_distrib]\n\nprivate theorem evninMomentumIncrement {L : ℕ} (i j : EvninMode L) :\n    (∑ a, a.val * evninIncrement i j a) = i.val + j.val := by\n  simp [evninIncrement, mul_add, sum_add_distrib, mul_ite]\n\n/-- Number of ordered removals from two modes, with the correction for equal modes. -/\nprivate noncomputable def evninPairCount {ι : Type*} [DecidableEq ι] (η : ι → ℕ) (i j : ι) : ℝ :=\n  (η i : ℝ) * (η j - if i = j then (1 : ℝ) else 0)\n\nprivate def evninRaise {L N M : ℕ} (hN : 2 ≤ N) (i j : EvninMode L)\n    (hM : i.val + j.val ≤ M) (ζ : EvninSector L (N - 2) (M - (i.val + j.val))) :\n    EvninSector L N M :=\n  ⟨fun a => ζ.val a + evninIncrement i j a, by\n    constructor\n    · simp only [sum_add_distrib, ζ.property.1, evninSumIncrement]\n      omega\n    · simp only [mul_add, sum_add_distrib, ζ.property.2, evninMomentumIncrement]\n      omega⟩\n\n/-- Matrix of the ordered pair annihilator on the normalized occupation basis. -/\nprivate noncomputable def evninPairAnnihilator {L N M : ℕ} (hN : 2 ≤ N) (i j : EvninMode L)\n    (hM : i.val + j.val ≤ M) :\n    Matrix (EvninSector L (N - 2) (M - (i.val + j.val))) (EvninSector L N M) ℂ :=\n  fun ζ η => if evninRaise hN i j hM ζ = η then (Real.sqrt (evninPairCount η.val i j) : ℂ) else 0\n\nprivate noncomputable def evninPairWeight (A : ℕ → ℝ) (i j : ℕ) : ℝ := Real.sqrt (A i * A j)\n\nprivate def evninLeftMode {M : ℕ} (j : EvninMode M) (k : Fin (j.val + 1)) : EvninMode M :=\n  ⟨k.val, by omega⟩\n\nprivate def evninRightMode {M : ℕ} (j : EvninMode M) (k : Fin (j.val + 1)) : EvninMode M :=\n  ⟨j.val - k.val, by omega⟩\n\nprivate theorem evninModeSum {M : ℕ} (j : EvninMode M) (k : Fin (j.val + 1)) :\n    (evninLeftMode j k).val + (evninRightMode j k).val = j.val := by\n  change k.val + (j.val - k.val) = j.val\n  omega\n\nprivate noncomputable def evninPairAt {N M : ℕ} (hN : 2 ≤ N) (i l : EvninMode M)\n    (j : ℕ) (hj : j ≤ M) (h : i.val + l.val = j) :\n    Matrix (EvninSector M (N - 2) (M - j)) (EvninSector M N M) ℂ :=\n  h ▸ evninPairAnnihilator hN i l (h.symm ▸ hj)\n\nprivate noncomputable def evninBlockPair {N M : ℕ} (hN : 2 ≤ N) (j : EvninMode M) (k : Fin (j.val + 1)) :\n    Matrix (EvninSector M (N - 2) (M - j.val)) (EvninSector M N M) ℂ :=\n  evninPairAt hN (evninLeftMode j k) (evninRightMode j k) j.val (Nat.le_of_lt_succ j.isLt) (evninModeSum j k)\n\nprivate noncomputable def evninBlockWeight {M : ℕ} (A : ℕ → ℝ) (j : EvninMode M) (k : Fin (j.val + 1)) : ℝ :=\n  evninPairWeight A (evninLeftMode j k).val (evninRightMode j k).val\n\n/-- The ordered four-operator sum with mode weights `A` and block coefficients `c`. -/\nprivate noncomputable def evninWeightedHamiltonian (A c : ℕ → ℝ) (N M : ℕ) : Matrix (EvninSector M N M) (EvninSector M N M) ℂ :=\n  if hN : 2 ≤ N then\n    ∑ j : EvninMode M, (c j.val / 2) • ∑ k, ∑ l,\n      (evninBlockWeight A j k * evninBlockWeight A j l) • ((evninBlockPair hN j k)ᴴ * evninBlockPair hN j l)\n  else 0\n\n/-- Evnin's real Raney coefficients from Eq. (31). -/\nprivate noncomputable def evninRaney (σ r : ℝ) (j : ℕ) : ℝ :=\n  r * Real.Gamma (σ * j + r) /\n    (Real.Gamma ((σ - 1) * j + r + 1) * Real.Gamma ((j : ℝ) + 1))\n\n/-- The prefactor of the squared block in Evnin's Eq. (32). -/\nprivate noncomputable def evninBlockCoefficient (σ : ℝ) (j : ℕ) : ℝ :=\n  (1 + j * (σ - 1) / 2) / evninRaney σ 1 j\n\n/-- Evnin's normally ordered Hamiltonian (Eqs. (19), (30)–(32)). -/\nprivate noncomputable def evninHamiltonian (σ : ℝ) (N M : ℕ) : Matrix (EvninSector M N M) (EvninSector M N M) ℂ :=\n  evninWeightedHamiltonian (evninRaney σ 1) (evninBlockCoefficient σ) N M\n\n/-- The claimed top eigenvalue, with real subtraction even for the vacuum. -/\nprivate noncomputable def evninEnergy (σ : ℝ) (N M : ℕ) : ℝ := ((N : ℝ) - 1) * (N + 2 * σ * M) / 2\n\n-- IsGreatest requires spectral membership and an upper bound.\ndef wishpool_target_prop : Prop :=\n  ∀ (σ : ℝ), 1 ≤ σ → ∀ (N M : ℕ), ∀ [Nonempty (EvninSector M N M)],\n    IsGreatest (spectrum ℝ (evninHamiltonian σ N M)) (evninEnergy σ N M)\n",
+    "state": "preparing",
+    "target_digest": "d2e57c22c6a612967cad785b8a668a9170e0bd459be45dd1ade462a209633f4b"
+  },
+  "target_id": "proposition"
+}

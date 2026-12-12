@@ -24,6 +24,30 @@
           "value": "该特征值给出埃夫宁量子算符在每个有限扇区的最优上界，并确立了论文用来引出经典多项式不等式的谱公式。"
         }
       },
+      "review": {
+        "boundary_cases": "The unit parameter endpoint is included. One-particle sectors and the zero-momentum vacuum have zero Hamiltonian and zero candidate energy. A positive-momentum vacuum has no occupation.",
+        "correspondence": {
+          "conclusion": "The displayed energy is the largest eigenvalue of the sector Hamiltonian. The Lean greatest-element statement requires spectral membership and gives a universal upper bound.",
+          "correspondence": "The two occupation sums identify the finite basis, and the Lean rectangular pair operators implement the two annihilations. Their weighted adjoint products sum over the ordered splits with the original half factor.",
+          "definitions": "Use the occupation equations of Equation Twenty-Two, normal ordering from Equation Nineteen, and the resonant coefficients in Equations Thirty through Thirty-Two. Appendix A specifies the normalized ladder action.",
+          "hypotheses": "The parameter is real and at least one. Particle number and total momentum are natural numbers. The sector is inhabited exactly when there is an occupation satisfying both defining sums.",
+          "reviewer": "site-review-dHG8z8Q12sXY5oQdCr1e2haE7fWd1_d2QcufBleBDXk",
+          "scope": "The target is the full weighted quantum spectral formula proposed by Oleg Evnin. The associated classical bound is proved in Appendix B. The explicit attaining vector is part of the later Trureturing proof.",
+          "source_statement": "The quantum conjecture is Equation Thirty-Three in Section Two point Three of the third arXiv version, read with the preceding numerical discussion and footnote one on the preceding printed page."
+        },
+        "dependencies": "The frozen target uses Mathlib for finite matrices, conjugate transpose, the real Gamma function and the real spectrum. The Lean target uses the definitions from the paper directly.",
+        "domains": "The sectors are finite complex Hilbert spaces in the normalized occupation basis. The symmetric normal-ordered coefficient makes the matrix Hermitian and its eigenvalues real.",
+        "evidence": {
+          "audit_sha256": "0ec884ac4051f904f64c5474695fa3c8c0cb02912521c5ad90d8eea417f324b8",
+          "owner_pull_request": 1,
+          "proposal_sha256": "4d93c74bee15163f7f08cade8f58b2a33474edd2d84144ca44f1ef4515372a9a"
+        },
+        "nonvacuity": "A positive particle number admits every natural momentum by putting one particle at that mode and the others at zero. Zero momentum allows all particles in the zero mode, including the vacuum.",
+        "preparer": "site-publication-434308ce3aeb346044c28ac61c37be17edbf75de",
+        "reviewer": "site-review-dHG8z8Q12sXY5oQdCr1e2haE7fWd1_d2QcufBleBDXk",
+        "source_sha256": "fa280c3b766f3da20f16cfdd88559a3e1c9e584875e1be9867ca18195334fc66",
+        "target_digest": "d2e57c22c6a612967cad785b8a668a9170e0bd459be45dd1ade462a209633f4b"
+      },
       "source": {
         "authors": [
           "Oleg Evnin"
@@ -34,7 +58,7 @@
         "revision": "434308ce3aeb346044c28ac61c37be17edbf75de",
         "sha256": "fa280c3b766f3da20f16cfdd88559a3e1c9e584875e1be9867ca18195334fc66"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "d2e57c22c6a612967cad785b8a668a9170e0bd459be45dd1ade462a209633f4b"
     }
   }
