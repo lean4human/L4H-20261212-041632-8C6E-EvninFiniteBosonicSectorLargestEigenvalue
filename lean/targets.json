@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261212-041632-8C6E-EvninFiniteBosonicSectorLargestEigenvalue",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $H_\\sigma^{(N,M)}$ be Evnin’s normally ordered resonant Hamiltonian in the normalized bosonic occupation basis. Confirm or refute the conjecture that for every real $\\sigma\\ge 1$ and every nonempty sector of particle number $N$ and momentum $M$, its largest eigenvalue is exactly\n$$E_{\\sigma,\\max}^{(N,M)}=\\frac{(N-1)(N+2\\sigma M)}{2}.$$\nA proof must show both that this value occurs as an eigenvalue and that it bounds all eigenvalues from above.",
+          "title": "Evnin’s conjecture on the largest eigenvalue in finite bosonic sectors",
+          "value": "The exact eigenvalue gives a sharp upper bound for Evnin’s quantum operator in each finite sector and establishes the spectral formula used to motivate his classical polynomial inequality."
+        },
+        "zh": {
+          "statement": "令 $H_\\sigma^{(N,M)}$ 为埃夫宁的正规序共振哈密顿量在归一化玻色占据数基底中的矩阵。证明或否证下列猜想。对每个实数 $\\sigma\\ge 1$ 及每个粒子数为 $N$、动量为 $M$ 的非空扇区，最大特征值恰为\n$$E_{\\sigma,\\max}^{(N,M)}=\\frac{(N-1)(N+2\\sigma M)}{2}.$$\n证明须说明该值确实是特征值，并且每个特征值均不超过它。",
+          "title": "埃夫宁关于有限玻色扇区最大特征值的猜想",
+          "value": "该特征值给出埃夫宁量子算符在每个有限扇区的最优上界，并确立了论文用来引出经典多项式不等式的谱公式。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Oleg Evnin"
+        ],
+        "locator": "Third arXiv version, Section Two point Three, Equation Thirty-Three and footnote one, printed pages eight and nine. The sector and operator are defined by Equations Nineteen, Twenty-Two and Thirty through Thirty-Two.",
+        "path": "README.md",
+        "prior_credit": "Biasi introduced the Hamiltonian. Oleg Evnin proposed the finite-sector spectral formula from numerical calculations. The fixed Trureturing theorem proves the sharp quantum bound and attainment for the entire real parameter range of the conjecture.",
+        "revision": "434308ce3aeb346044c28ac61c37be17edbf75de",
+        "sha256": "fa280c3b766f3da20f16cfdd88559a3e1c9e584875e1be9867ca18195334fc66"
+      },
+      "state": "preparing",
+      "target_digest": "d2e57c22c6a612967cad785b8a668a9170e0bd459be45dd1ade462a209633f4b"
+    }
+  }
 }
